@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="灵弈" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="theme-color" content="#0d1f19" />
+    <meta name="description" content="灵弈 — 纯离线东方墨玉风格策略五子棋，支持单机人机、无尽闯关与本地双人同屏对弈。" />
+    <meta property="og:title" content="灵弈" />
+    <meta property="og:description" content="纯离线策略五子棋 · 技能棋子、多连倍伤、秘宝构筑与无尽闯关" />
+    <meta property="og:url" content="https://game.599600.xyz/gomoku/" />
+    <meta property="og:image" content="https://game.599600.xyz/gomoku/pwa-512x512.png" />
+    <meta property="og:type" content="website" />
+    <link rel="apple-touch-icon" href="/gomoku/apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="/gomoku/favicon.svg" />
+    <title>灵弈</title>
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('roguelike-gomoku-settings-v2');
+          var theme = saved ? JSON.parse(saved).theme : null;
+          if (!theme) theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+          var bg = theme === 'dark' ? '#0d1f19' : '#e6dcc6';
+          document.documentElement.setAttribute('data-theme', theme);
+          document.documentElement.style.backgroundColor = bg;
+          if (
+            window.navigator.standalone === true ||
+            (window.matchMedia && (window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches))
+          ) {
+            document.documentElement.setAttribute('data-standalone', '1');
+          }
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', bg);
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

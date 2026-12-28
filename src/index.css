@@ -1,0 +1,428 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Noto Serif SC";
+  src: url("/gomoku/fonts/noto-serif-sc-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Noto Serif SC";
+  src: url("/gomoku/fonts/noto-serif-sc-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Noto Serif SC";
+  src: url("/gomoku/fonts/noto-serif-sc-900.woff2") format("woff2");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme {
+  --font-sans: system-ui, -apple-system, "SF Pro Text", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-serif: "Noto Serif SC", "Songti SC", "STKaiti", SimSun, serif;
+}
+
+/* Light: warm rice paper, hinoki timber board, ink & muted jade-gold */
+:root {
+  --bg-start: #f4eee0;
+  --bg-end: #e6dcc6;
+  --ink: #272115;
+  --ink-soft: #756b56;
+  --surface: rgba(255, 252, 244, 0.78);
+  --surface-solid: #faf5e8;
+  --surface-raised: rgba(255, 253, 248, 0.94);
+  --hairline: rgba(154, 122, 56, 0.28);
+  --shadow-soft: 0 8px 22px rgba(72, 54, 18, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --accent: #246c58;
+  --accent-2: #b28b3b;
+  --accent-ink: #fdfbf6;
+  --danger: #b83b32;
+  --shield: #2c6fae;
+  --heal: #23885b;
+
+  --board-outer: #d7be8c;
+  --board-bg-1: #ecdaaf;
+  --board-bg-2: #dcc38f;
+  --board-grid: rgba(68, 49, 19, 0.44);
+  --board-star: rgba(62, 43, 15, 0.78);
+  --board-frame: rgba(128, 92, 34, 0.42);
+  --compass-line: rgba(154, 122, 56, 0.12);
+
+  --stone-black-1: #454d4a;
+  --stone-black-2: #121715;
+  --stone-white-1: #ffffff;
+  --stone-white-2: #dad1be;
+}
+
+/* Dark: deep ink-jade lacquer, warm ivory, antique gilt */
+[data-theme='dark'] {
+  --bg-start: #07120f;
+  --bg-end: #0d1f19;
+  --ink: #efe9d8;
+  --ink-soft: #96a89c;
+  --surface: rgba(12, 30, 24, 0.72);
+  --surface-solid: #0f241d;
+  --surface-raised: rgba(17, 39, 32, 0.9);
+  --hairline: rgba(201, 169, 89, 0.22);
+  --shadow-soft: 0 10px 26px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(239, 233, 216, 0.07);
+  --accent: #39a888;
+  --accent-2: #cfa956;
+  --accent-ink: #07120f;
+  --danger: #e26258;
+  --shield: #5aa3e6;
+  --heal: #45bf8a;
+
+  --board-outer: #0d1e18;
+  --board-bg-1: #162b23;
+  --board-bg-2: #0f201a;
+  --board-grid: rgba(209, 178, 98, 0.28);
+  --board-star: rgba(226, 198, 122, 0.76);
+  --board-frame: rgba(209, 178, 98, 0.34);
+  --compass-line: rgba(201, 169, 89, 0.09);
+
+  --stone-black-1: #3b4743;
+  --stone-black-2: #0a0f0e;
+  --stone-white-1: #fcf8ee;
+  --stone-white-2: #cbc0a7;
+}
+
+/* iOS Standalone PWA fix:
+   With apple-mobile-web-app-status-bar-style="black-translucent" + viewport-fit=cover,
+   iOS WebKit shrinks 100%/100dvh in Home Screen PWA mode, leaving an empty ~77px bottom band
+   in both portrait and landscape.
+   1) Never clip html/body at height:100% + overflow:hidden.
+   2) In standalone/fullscreen PWA mode, expand html/body/#root/.app-viewport to 100vh / 100lvh
+      so WebKit paints the true full physical screen height with zero bottom gap. */
+html {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-end);
+  overscroll-behavior: none;
+}
+
+body {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  overscroll-behavior: none;
+  font-family: var(--font-sans);
+  color: var(--ink);
+  background-color: var(--bg-end);
+  background: radial-gradient(ellipse at 50% 35%, var(--bg-start), var(--bg-end));
+  -webkit-tap-highlight-color: transparent;
+  font-variant-numeric: tabular-nums;
+}
+
+#root {
+  width: 100%;
+  min-height: 100%;
+}
+
+.app-viewport {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 35%, var(--bg-start), var(--bg-end));
+}
+
+/* Home Screen PWA: bypass iOS WebKit's shrunken 100%/100dvh standalone layout viewport */
+html[data-standalone='1'],
+html[data-standalone='1'] body,
+html[data-standalone='1'] #root,
+html[data-standalone='1'] .app-viewport {
+  height: 100vh;
+  height: 100lvh;
+  min-height: 100vh;
+  min-height: 100lvh;
+}
+
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  html,
+  body,
+  #root,
+  .app-viewport {
+    height: 100vh;
+    height: 100lvh;
+    min-height: 100vh;
+    min-height: 100lvh;
+  }
+}
+
+.font-serif-title {
+  font-family: var(--font-serif);
+  letter-spacing: -0.02em;
+}
+
+.glass-panel {
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  box-shadow: var(--shadow-soft);
+  backdrop-filter: blur(20px) saturate(1.35);
+  -webkit-backdrop-filter: blur(20px) saturate(1.35);
+}
+
+.glass-pill {
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  backdrop-filter: blur(16px) saturate(1.3);
+  -webkit-backdrop-filter: blur(16px) saturate(1.3);
+}
+
+/* Unified persistent arena grid: NEVER unmounts BoardView across rotations! */
+.arena-grid {
+  display: grid;
+  flex: 1 1 0%;
+  min-height: 0;
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Landscape: Hero full-height board on left + compact unified command rail on right */
+.arena-grid[data-orientation="landscape"] {
+  max-width: 1280px;
+  grid-template-columns: minmax(0, 1fr) clamp(256px, 31vw, 356px);
+  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-areas:
+    "board topbar"
+    "board players"
+    "board hand";
+  column-gap: clamp(12px, 2vw, 24px);
+  row-gap: 10px;
+  padding: 6px 14px 8px;
+}
+
+/* Short/wide landscape phones (e.g. Xiaomi 18 812x373): wider right rail with side-by-side compact HUDs */
+.arena-grid[data-orientation="landscape"][data-short-land="1"] {
+  grid-template-columns: minmax(0, 1fr) clamp(320px, 47vw, 430px);
+  column-gap: 12px;
+  row-gap: 6px;
+  padding: 4px 10px 6px;
+}
+
+/* Portrait (iPhone Duo 626x890, Xiaomi 18 373x812): topbar -> dual HUDs -> max board -> bottom-docked hand */
+.arena-grid[data-orientation="portrait"] {
+  max-width: 760px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "topbar"
+    "players"
+    "board"
+    "hand";
+  row-gap: 6px;
+  padding: 2px 8px 4px;
+}
+
+.arena-topbar { grid-area: topbar; min-width: 0; }
+.arena-players { grid-area: players; min-width: 0; }
+.arena-board { grid-area: board; min-width: 0; min-height: 0; }
+.arena-hand { grid-area: hand; min-width: 0; align-self: end; }
+
+/* Player cards layout inside arena-players */
+.players-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.arena-grid[data-orientation="portrait"] .players-stack,
+.arena-grid[data-orientation="landscape"][data-short-land="1"] .players-stack {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 6px;
+}
+
+/* Crafted timber / jade board with subtle beveled frame + dynamic Escalation ("天劫") heat tiers */
+.board-surface {
+  background: radial-gradient(circle at 28% 22%, var(--board-bg-1), var(--board-bg-2));
+  border: 1.5px solid var(--board-frame);
+  box-shadow:
+    0 16px 38px rgba(0, 0, 0, 0.28),
+    0 3px 10px rgba(0, 0, 0, 0.16),
+    inset 0 0 0 4px rgba(201, 169, 89, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  transition: background 1.1s ease, border-color 1.1s ease, box-shadow 1.1s ease;
+}
+
+/* Escalation Tier 1 (Turn 40-49): Warm amber-copper heat rim */
+.board-surface[data-escalation='1'] {
+  background: radial-gradient(circle at 50% 50%, var(--board-bg-1) 42%, #d8ae78 100%);
+  border-color: rgba(208, 114, 52, 0.68);
+  box-shadow:
+    0 16px 38px rgba(154, 62, 24, 0.24),
+    0 0 24px rgba(224, 124, 48, 0.22),
+    inset 0 0 22px rgba(224, 110, 40, 0.16);
+}
+[data-theme='dark'] .board-surface[data-escalation='1'] {
+  background: radial-gradient(circle at 50% 50%, #1d2621 38%, #281b15 100%);
+  border-color: rgba(224, 132, 62, 0.58);
+  box-shadow:
+    0 18px 42px rgba(0, 0, 0, 0.45),
+    0 0 26px rgba(224, 118, 46, 0.26),
+    inset 0 0 26px rgba(224, 108, 42, 0.2);
+}
+
+/* Escalation Tier 2 (Turn 50-59): Scorched crimson timber / volcanic ember */
+.board-surface[data-escalation='2'] {
+  background: radial-gradient(circle at 50% 50%, #e7c292 26%, #ce8862 100%);
+  border-color: rgba(206, 74, 46, 0.78);
+  box-shadow:
+    0 16px 40px rgba(168, 46, 26, 0.3),
+    0 0 32px rgba(226, 86, 48, 0.34),
+    inset 0 0 32px rgba(214, 68, 38, 0.24);
+}
+[data-theme='dark'] .board-surface[data-escalation='2'] {
+  background: radial-gradient(circle at 50% 50%, #241d1c 28%, #341614 100%);
+  border-color: rgba(232, 96, 62, 0.72);
+  box-shadow:
+    0 18px 46px rgba(0, 0, 0, 0.52),
+    0 0 34px rgba(232, 86, 52, 0.38),
+    inset 0 0 34px rgba(226, 74, 44, 0.28);
+}
+
+/* Escalation Tier 3+ (Turn 60+): Blazing Cataclysm domain with breathing magma border */
+@keyframes cataclysmPulse {
+  0%, 100% {
+    box-shadow:
+      0 18px 44px rgba(176, 36, 24, 0.36),
+      0 0 28px rgba(238, 78, 44, 0.42),
+      inset 0 0 36px rgba(228, 62, 36, 0.32);
+  }
+  50% {
+    box-shadow:
+      0 18px 48px rgba(196, 42, 26, 0.46),
+      0 0 44px rgba(255, 114, 54, 0.62),
+      inset 0 0 48px rgba(245, 86, 44, 0.42);
+  }
+}
+
+.board-surface[data-escalation='3'] {
+  background: radial-gradient(circle at 50% 50%, #e4ae82 18%, #bf6b50 100%);
+  border-color: rgba(224, 62, 42, 0.9);
+  animation: cataclysmPulse 2.2s ease-in-out infinite;
+}
+[data-theme='dark'] .board-surface[data-escalation='3'] {
+  background: radial-gradient(circle at 50% 50%, #2b1918 18%, #421412 100%);
+  border-color: rgba(245, 92, 58, 0.88);
+  animation: cataclysmPulse 2.2s ease-in-out infinite;
+}
+
+/* Floating Rising Ember Particles for Escalation */
+@keyframes emberRise {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.5);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.9;
+  }
+  75% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate3d(var(--ember-drift, 14px), -140px, 0) scale(1.15);
+    opacity: 0;
+  }
+}
+
+.ember-particle {
+  position: absolute;
+  bottom: -6px;
+  border-radius: 9999px;
+  pointer-events: none;
+  animation: emberRise var(--ember-dur, 4.2s) linear infinite;
+  animation-delay: var(--ember-delay, 0s);
+  will-change: transform, opacity;
+}
+
+/* Tactile Go-stone specular shading */
+.stone-black {
+  background:
+    radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.26) 0%, transparent 32%),
+    radial-gradient(circle at 34% 28%, var(--stone-black-1), var(--stone-black-2) 74%);
+  box-shadow:
+    0 3px 7px rgba(0, 0, 0, 0.48),
+    0 1px 2px rgba(0, 0, 0, 0.36),
+    inset 0 1px 1px rgba(255, 255, 255, 0.2);
+}
+
+.stone-white {
+  background:
+    radial-gradient(circle at 30% 24%, #ffffff 0%, transparent 36%),
+    radial-gradient(circle at 35% 28%, var(--stone-white-1), var(--stone-white-2) 78%);
+  box-shadow:
+    0 3px 7px rgba(0, 0, 0, 0.28),
+    0 1px 2px rgba(0, 0, 0, 0.2),
+    inset 0 1px 2px rgba(255, 255, 255, 0.95);
+}
+
+.btn-press {
+  transition: transform 95ms ease-out, filter 120ms ease-out, border-color 140ms ease, background-color 140ms ease;
+}
+
+.btn-press:active {
+  transform: scale(0.96);
+}
+
+@media (hover: hover) {
+  .hover-lift:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.05);
+  }
+}
+
+.no-select-touch {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.scroll-pane {
+  touch-action: pan-y;
+  scrollbar-width: thin;
+  scrollbar-color: var(--hairline) transparent;
+}
+
+@keyframes comboGlowSweep {
+  0% { transform: translateX(-120%) skewX(-18deg); opacity: 0; }
+  30% { opacity: 0.55; }
+  100% { transform: translateX(220%) skewX(-18deg); opacity: 0; }
+}
+
+.combo-sheen {
+  animation: comboGlowSweep 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes comboBorderPulse {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(232, 178, 68, 0.55), 0 16px 40px rgba(0, 0, 0, 0.42); }
+  50% { box-shadow: 0 0 0 2px rgba(255, 214, 112, 0.92), 0 0 28px rgba(232, 178, 68, 0.48), 0 18px 44px rgba(0, 0, 0, 0.45); }
+}
+
+.combo-card-epic {
+  animation: comboBorderPulse 1.1s ease-in-out infinite;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass-panel, .glass-pill {
+    background: var(--surface-solid);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
