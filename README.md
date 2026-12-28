@@ -215,7 +215,23 @@ docs/images/    # README 展示用压缩 WebP 截图
 - 本项目源码以 **[GNU Affero General Public License v3.0 (AGPL-3.0)](./LICENSE)** 发布。你可以自由学习、修改、自部署和贡献 PR；若基于本项目对外提供在线服务或二次分发，请遵守 AGPL-3.0 协议并公开修改后的完整源码。
 - 项目使用的 Noto Serif SC 字体子集遵循 **SIL Open Font License (OFL)**。
 
+---
+
+## ☕ 赞赏支持
+
+纯离线开源小游，无广告无内购。如果《灵弈》陪你度过了一段愉快的对局时光，欢迎点亮右上角的 ⭐ Star，或请作者喝杯茶：
+
 <div align="center">
-  <br />
-  <sub>如果《灵弈》陪你度过了一段愉快的对局时光，欢迎点亮右上角的 ⭐ Star！</sub>
+<table>
+  <tr>
+    <td align="center" width="240">
+      <img src="./docs/images/tip-wechat.webp" alt="微信赞赏码" width="180" />
+      <br /><sub><b>微信赞赏</b></sub>
+    </td>
+    <td align="center" width="240">
+      <img src="./docs/images/tip-alipay.webp" alt="支付宝赞赏码" width="180" />
+      <br /><sub><b>支付宝</b></sub>
+    </td>
+  </tr>
+</table>
 </div>
